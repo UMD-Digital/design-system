@@ -127,7 +127,7 @@ const createVideoWrapper = (video: HTMLVideoElement) =>
     videoFetchPriority: 'high',
     customStyles: {
       width: '100%',
-      aspectRatio: '1 / 1',
+      height: '100%',
       position: 'relative',
       overflow: 'hidden',
 

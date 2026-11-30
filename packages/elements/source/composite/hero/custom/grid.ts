@@ -272,6 +272,7 @@ const createTextContainer = (
         zIndex: 9999,
         textAlign: 'center',
         padding: `${token.spacing.md} 0`,
+        pointerEvents: 'none',
 
         [`@container (${token.media.queries.tablet.min})`]: {
           padding: `${token.spacing['3xl']} 0`,
@@ -304,6 +305,10 @@ const createTextContainer = (
         height: '100%',
         width: '100%',
         position: 'relative',
+
+        ['& > *']: {
+          pointerEvents: 'auto',
+        },
       },
     })
     .build();

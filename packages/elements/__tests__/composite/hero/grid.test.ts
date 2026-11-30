@@ -1,3 +1,4 @@
+import { ElementBuilder } from '@universityofmaryland/web-builder-library';
 import { assets } from 'atomic';
 import '../test-helpers/setup';
 
@@ -38,6 +39,18 @@ const observedAutoPlay = jest.mocked(assets.video.observedAutoPlay);
 const createImages = (count: number) =>
   Array.from({ length: count }, () => document.createElement('img'));
 
+const createHeroGrid = () =>
+  createCompositeHeroGrid({
+    corners: [
+      { images: createImages(3), isCornerLeft: true },
+      { images: createImages(3), isCornerLeft: false },
+    ],
+    center: {
+      images: createImages(2),
+      video: document.createElement('video'),
+    },
+  });
+
 describe('Hero Grid — center video', () => {
   beforeEach(() => {
     observedAutoPlay.mockClear();
@@ -63,5 +76,29 @@ describe('Hero Grid — center video', () => {
 
     expect(customStyles).toMatchObject({ width: '100%', height: '100%' });
     expect(customStyles).not.toHaveProperty('aspectRatio');
+  });
+});
+
+describe('Hero Grid — columns', () => {
+  it('sizes columns with fr so the gaps do not overflow the page', () => {
+    const withStyles = jest.spyOn(ElementBuilder.prototype, 'withStyles');
+
+    const heroGrid = createHeroGrid();
+
+    const layoutIndex = withStyles.mock.contexts.findIndex((builder: any) =>
+      builder.classNames.has('hero-grid-layout'),
+    );
+
+    if (layoutIndex === -1) {
+      throw new Error('Grid layout styles were not provided');
+    }
+
+    const [layoutStyles] = withStyles.mock.calls[layoutIndex];
+
+    expect(layoutStyles.element.gridTemplateColumns).toBe('1fr 2fr 1fr');
+    expect(heroGrid.styles).toContain('grid-template-columns: 1fr 3fr 1fr');
+    expect(heroGrid.styles).toContain('grid-template-columns: 0fr 1fr 0fr');
+
+    withStyles.mockRestore();
   });
 });

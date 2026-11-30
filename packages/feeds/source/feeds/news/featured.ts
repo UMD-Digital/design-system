@@ -71,14 +71,22 @@ const createFetchProps = (
 /**
  * Create image configuration for news entry
  *
+ * Overlay card images do not link out; the headline links to the article.
+ *
  * @param entry - News entry
+ * @param options - Image options
  * @returns Image config object
  */
-const createImageConfig = (entry: NewsEntry) => {
+const createImageConfig = (
+  entry: NewsEntry,
+  { isOverlay = false }: { isOverlay?: boolean } = {},
+) => {
   const imageUrl = entry.image?.[0]?.url;
   const altText = entry.image?.[0]?.altText;
 
   if (!imageUrl || !altText) return null;
+
+  if (isOverlay) return { imageUrl: imageUrl, altText: altText };
 
   return {
     imageUrl: imageUrl,
@@ -282,7 +290,7 @@ const createOverlayCard = (
   const overlayCard = newsDisplayStrategy.mapEntryToCard(entry, {
     isOverlay: true,
     isThemeDark,
-    imageConfig: () => createImageConfig(entry),
+    imageConfig: () => createImageConfig(entry, { isOverlay: true }),
   });
 
   // Add custom overlay styles

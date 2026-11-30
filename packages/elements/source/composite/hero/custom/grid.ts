@@ -42,9 +42,9 @@ const ANIMATION_RANGES = {
 
 const GRID_LAYOUT = {
   COLUMNS: {
-    INITIAL: '20% 60% 20%',
-    FINAL: '0 100% 0',
-    DEFAULT: '25% 50% 25%',
+    INITIAL: '1fr 3fr 1fr',
+    FINAL: '0fr 1fr 0fr',
+    DEFAULT: '1fr 2fr 1fr',
   },
   ROWS: {
     INITIAL: '25vh 1fr 25vh',

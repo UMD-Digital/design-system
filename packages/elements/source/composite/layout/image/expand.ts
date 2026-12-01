@@ -5,10 +5,7 @@ import {
   parsePixelValue,
   withViewTimelineAnimation,
 } from '@universityofmaryland/web-utilities-library/styles';
-import {
-  isScreenZoomed,
-  isPreferredReducedMotion,
-} from '@universityofmaryland/web-utilities-library/accessibility';
+import { isPreferredReducedMotion } from '@universityofmaryland/web-utilities-library/accessibility';
 
 type TypeLayoutImageExpandProps = {
   content: HTMLElement;
@@ -124,9 +121,10 @@ const CreateImageContainer = ({
         left: 0,
         width: '100%',
         height: '100%',
-        ...withViewTimelineAnimation({
-          position: 'relative',
-        }),
+        ...(includesAnimation &&
+          withViewTimelineAnimation({
+            position: 'relative',
+          })),
       },
     })
     .withChild(imagePosition)
@@ -243,22 +241,43 @@ const CreateImageExpandElement = (props: TypeLayoutImageExpandProps) => {
 
   declarationModel.styles += KEYFRAMES;
 
+  const fitDeclarationToText = () => {
+    const declarationElement = declarationModel.element;
+    const textLock = declarationElement.querySelector(
+      '.layout-image-expand-text-lock',
+    );
+
+    if (textLock === null) return;
+
+    declarationElement.style.height = '';
+
+    const declarationTop = declarationElement.getBoundingClientRect().top;
+    const textTop = textLock.getBoundingClientRect().top;
+    const textOffset = textTop - declarationTop;
+    const textHeight = textLock.scrollHeight;
+    const bottomPadding = parsePixelValue(token.spacing.max);
+    const textBottom = textOffset + textHeight + bottomPadding;
+
+    if (textBottom <= declarationElement.clientHeight) return;
+
+    declarationElement.style.height = `${textBottom}px`;
+  };
+
   if (
     props.includesAnimation &&
-    isScreenZoomed() &&
+    CSS.supports('animation-timeline', 'view()') &&
     !isPreferredReducedMotion()
   ) {
-    textContainerModel.element.style.height = '90vh';
-    textContainerModel.element.style.transform = 'translateY(0)';
+    const resizeObserver = new ResizeObserver(() => fitDeclarationToText());
+    resizeObserver.observe(declarationModel.element);
   }
 
   if (
     !props.includesAnimation ||
     !CSS.supports('animation-timeline', 'view()')
   ) {
-    setTimeout(() => {
-      sizeImageForText();
-    }, 1000);
+    const resizeObserver = new ResizeObserver(() => sizeImageForText());
+    resizeObserver.observe(textContainerModel.element);
     window.addEventListener('resize', () => sizeImageForText());
   }
 

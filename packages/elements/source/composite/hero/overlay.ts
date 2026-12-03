@@ -175,6 +175,8 @@ const createTextContent = (
     .withChild(textLockupElement)
     .withStyles({
       element: {
+        pointerEvents: 'auto',
+
         [`@container (${token.media.queries.tablet.min})`]: {
           maxWidth: '55%',
         },
@@ -219,7 +221,8 @@ const createText = (
         display: 'flex',
         position: 'relative',
         zIndex: 999,
-        width: `calc(100% - 60px)`,
+        width: '100%',
+        pointerEvents: 'none',
 
         [`@container (${token.media.queries.tablet.min})`]: {
           padding: `${token.spacing['5xl']} 0`,

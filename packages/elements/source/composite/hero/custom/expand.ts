@@ -21,11 +21,13 @@ const ANIMATION_CONFIG = {
   },
   IMAGE_SIZE: {
     NAME: 'img-size',
+    TIMELINE: '--hero-expand-container',
     INITIAL_HEIGHT: '50vh',
-    FINAL_HEIGHT: '100vh',
+    FINAL_HEIGHT: 'max(100vh, 100%)',
     RANGE: {
       START: '40vh',
       END: '100vh',
+      START_TABLET: '60vh',
       END_TABLET: '200vh',
     },
   },
@@ -148,11 +150,12 @@ const createImageSize = (props: Pick<HeroExpandProps, 'image' | 'video'>) => {
         ...withViewTimelineAnimation({
           height: ANIMATION_CONFIG.IMAGE_SIZE.INITIAL_HEIGHT,
           animation: `${ANIMATION_CONFIG.IMAGE_SIZE.NAME} ease-in-out forwards`,
-          animationTimeline: 'view()',
+          animationTimeline: ANIMATION_CONFIG.IMAGE_SIZE.TIMELINE,
           animationRangeStart: ANIMATION_CONFIG.IMAGE_SIZE.RANGE.START,
           animationRangeEnd: ANIMATION_CONFIG.IMAGE_SIZE.RANGE.END,
 
           [`@container (${token.media.queries.tablet.min})`]: {
+            animationRangeStart: ANIMATION_CONFIG.IMAGE_SIZE.RANGE.START_TABLET,
             animationRangeEnd: ANIMATION_CONFIG.IMAGE_SIZE.RANGE.END_TABLET,
           },
         }),
@@ -186,6 +189,7 @@ const createAssetContainer = (
         alignItems: 'center',
 
         ...withViewTimelineAnimation({
+          viewTimelineName: ANIMATION_CONFIG.IMAGE_SIZE.TIMELINE,
           width: ANIMATION_CONFIG.COMPONENT_SIZE.INITIAL_WIDTH,
           position: 'absolute',
           top: 0,
@@ -323,6 +327,10 @@ const createTextContainer = (
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
+
+          ...withViewTimelineAnimation({
+            minHeight: '100vh',
+          }),
         },
 
         [`@container (${token.media.queries.highDef.min})`]: {
@@ -377,7 +385,6 @@ const createSticky = (props: HeroExpandProps) => {
           ...withViewTimelineAnimation({
             position: 'sticky',
             top: 0,
-            height: '100vh',
           }),
         },
 
@@ -402,7 +409,11 @@ export const createCompositeHeroExpand = (props: HeroExpandProps) => {
           position: 'relative',
 
           [`@container (${token.media.queries.tablet.min})`]: {
-            height: '200vh',
+            ['&:after']: {
+              content: '""',
+              display: 'block',
+              height: '100vh',
+            },
           },
         }),
 

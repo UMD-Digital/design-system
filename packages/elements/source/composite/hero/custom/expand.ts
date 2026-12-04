@@ -21,18 +21,20 @@ const ANIMATION_CONFIG = {
   },
   IMAGE_SIZE: {
     NAME: 'img-size',
+    TIMELINE: '--hero-expand-container',
     INITIAL_HEIGHT: '50vh',
-    FINAL_HEIGHT: '100vh',
+    FINAL_HEIGHT: 'max(100vh, 100%)',
     RANGE: {
       START: '40vh',
       END: '100vh',
+      START_TABLET: '60vh',
       END_TABLET: '200vh',
     },
   },
   COMPONENT_SIZE: {
     NAME: 'component-size',
     NAME_TABLET: 'component-size-tablet',
-    INITIAL_WIDTH: '10%',
+    INITIAL_WIDTH: '50%',
     INITIAL_WIDTH_TABLET: '60%',
     FINAL_WIDTH: '100vw',
     RANGE: {
@@ -60,13 +62,25 @@ const keyFrameImgSize = `
 
 const keyFrameComponentSize = `
   @keyframes ${ANIMATION_CONFIG.COMPONENT_SIZE.NAME} {
-    from { width: ${ANIMATION_CONFIG.COMPONENT_SIZE.INITIAL_WIDTH}; }
-    to { width: ${ANIMATION_CONFIG.COMPONENT_SIZE.FINAL_WIDTH}; }
+    from {
+      width: ${ANIMATION_CONFIG.COMPONENT_SIZE.INITIAL_WIDTH};
+      margin-left: calc(${ANIMATION_CONFIG.COMPONENT_SIZE.INITIAL_WIDTH} / -2);
+    }
+    to {
+      width: ${ANIMATION_CONFIG.COMPONENT_SIZE.FINAL_WIDTH};
+      margin-left: calc(${ANIMATION_CONFIG.COMPONENT_SIZE.FINAL_WIDTH} / -2);
+    }
   }
 
   @keyframes ${ANIMATION_CONFIG.COMPONENT_SIZE.NAME_TABLET} {
-    from { width: ${ANIMATION_CONFIG.COMPONENT_SIZE.INITIAL_WIDTH_TABLET}; }
-    to { width: ${ANIMATION_CONFIG.COMPONENT_SIZE.FINAL_WIDTH}; }
+    from {
+      width: ${ANIMATION_CONFIG.COMPONENT_SIZE.INITIAL_WIDTH_TABLET};
+      margin-left: calc(${ANIMATION_CONFIG.COMPONENT_SIZE.INITIAL_WIDTH_TABLET} / -2);
+    }
+    to {
+      width: ${ANIMATION_CONFIG.COMPONENT_SIZE.FINAL_WIDTH};
+      margin-left: calc(${ANIMATION_CONFIG.COMPONENT_SIZE.FINAL_WIDTH} / -2);
+    }
   }
 `;
 
@@ -148,11 +162,12 @@ const createImageSize = (props: Pick<HeroExpandProps, 'image' | 'video'>) => {
         ...withViewTimelineAnimation({
           height: ANIMATION_CONFIG.IMAGE_SIZE.INITIAL_HEIGHT,
           animation: `${ANIMATION_CONFIG.IMAGE_SIZE.NAME} ease-in-out forwards`,
-          animationTimeline: 'view()',
+          animationTimeline: ANIMATION_CONFIG.IMAGE_SIZE.TIMELINE,
           animationRangeStart: ANIMATION_CONFIG.IMAGE_SIZE.RANGE.START,
           animationRangeEnd: ANIMATION_CONFIG.IMAGE_SIZE.RANGE.END,
 
           [`@container (${token.media.queries.tablet.min})`]: {
+            animationRangeStart: ANIMATION_CONFIG.IMAGE_SIZE.RANGE.START_TABLET,
             animationRangeEnd: ANIMATION_CONFIG.IMAGE_SIZE.RANGE.END_TABLET,
           },
         }),
@@ -178,19 +193,20 @@ const createAssetContainer = (
         position: 'absolute',
         top: 0,
         left: '50%',
-        transform: 'translateX(-50%)',
-        width: '100vw',
+        width: ANIMATION_CONFIG.COMPONENT_SIZE.FINAL_WIDTH,
+        marginLeft: `calc(${ANIMATION_CONFIG.COMPONENT_SIZE.FINAL_WIDTH} / -2)`,
         height: '100%',
         overflow: 'clip',
         display: 'flex',
         alignItems: 'center',
 
         ...withViewTimelineAnimation({
+          viewTimelineName: ANIMATION_CONFIG.IMAGE_SIZE.TIMELINE,
           width: ANIMATION_CONFIG.COMPONENT_SIZE.INITIAL_WIDTH,
+          marginLeft: `calc(${ANIMATION_CONFIG.COMPONENT_SIZE.INITIAL_WIDTH} / -2)`,
           position: 'absolute',
           top: 0,
           left: '50%',
-          transform: 'translateX(-50%)',
           animation: `${ANIMATION_CONFIG.COMPONENT_SIZE.NAME} ease-in-out forwards`,
           animationTimeline: 'view()',
           animationRangeStart: ANIMATION_CONFIG.COMPONENT_SIZE.RANGE.START,
@@ -198,6 +214,7 @@ const createAssetContainer = (
 
           [`@container (${token.media.queries.tablet.min})`]: {
             width: ANIMATION_CONFIG.COMPONENT_SIZE.INITIAL_WIDTH_TABLET,
+            marginLeft: `calc(${ANIMATION_CONFIG.COMPONENT_SIZE.INITIAL_WIDTH_TABLET} / -2)`,
             animation: `${ANIMATION_CONFIG.COMPONENT_SIZE.NAME_TABLET} ease-in-out forwards`,
             animationTimeline: 'view()',
             animationRangeStart:
@@ -314,7 +331,7 @@ const createTextContainer = (
       element: {
         position: 'relative',
         height: '100%',
-        zIndex: 9999,
+        zIndex: 1,
         textAlign: 'center',
         padding: `${token.spacing.md} 0`,
 
@@ -323,6 +340,10 @@ const createTextContainer = (
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
+
+          ...withViewTimelineAnimation({
+            minHeight: '100vh',
+          }),
         },
 
         [`@container (${token.media.queries.highDef.min})`]: {
@@ -377,7 +398,6 @@ const createSticky = (props: HeroExpandProps) => {
           ...withViewTimelineAnimation({
             position: 'sticky',
             top: 0,
-            height: '100vh',
           }),
         },
 
@@ -402,7 +422,11 @@ export const createCompositeHeroExpand = (props: HeroExpandProps) => {
           position: 'relative',
 
           [`@container (${token.media.queries.tablet.min})`]: {
-            height: '200vh',
+            ['&:after']: {
+              content: '""',
+              display: 'block',
+              height: '100vh',
+            },
           },
         }),
 

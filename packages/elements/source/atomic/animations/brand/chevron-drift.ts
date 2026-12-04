@@ -4,6 +4,7 @@ import { isPreferredReducedMotion } from '@universityofmaryland/web-utilities-li
 
 interface AnimationChevronDriftProps {
   sizedContainer: HTMLElement;
+  startedCallback?: () => void;
   completedCallback?: () => void;
   isAnimationOnLoad?: boolean;
 }
@@ -39,12 +40,14 @@ type ChevronState = {
 
 export const createAnimationChevronDrift = ({
   sizedContainer,
+  startedCallback,
   completedCallback,
   isAnimationOnLoad = true,
 }: AnimationChevronDriftProps) =>
   (() => {
     let driftAnimationFrameId: number | null = null;
     let hasStarted = false;
+    let isPaused = false;
 
     const container = new ElementBuilder()
       .withClassName('chevron-drift-container')
@@ -120,6 +123,8 @@ export const createAnimationChevronDrift = ({
         return;
       }
 
+      if (startedCallback) startedCallback();
+
       const chevrons = getChevrons();
       const placement = getPlacement();
       const windowWidth = getWindowWidth();
@@ -158,6 +163,12 @@ export const createAnimationChevronDrift = ({
       const drift = (now: number) => {
         const driftTime = now - lastTime;
         lastTime = now;
+
+        if (isPaused) {
+          driftAnimationFrameId = requestAnimationFrame(drift);
+          return;
+        }
+
         const omega = (2 * Math.PI) / SPEED_VARIANCE_PERIOD_MS;
 
         states.forEach((state) => {
@@ -173,7 +184,9 @@ export const createAnimationChevronDrift = ({
           state.startingPlacement += state.baseSpeed * driftTime * clamped;
 
           if (state.startingPlacement > getWindowWidth() + state.width) {
-            const leftmost = Math.min(...states.map((c) => c.startingPlacement));
+            const leftmost = Math.min(
+              ...states.map((c) => c.startingPlacement),
+            );
             state.startingPlacement = leftmost - state.width - WRAP_GAP;
           }
 
@@ -197,7 +210,7 @@ export const createAnimationChevronDrift = ({
     };
 
     const eventLoad = () => {
-      if (isAnimationOnLoad) {
+      if (isAnimationOnLoad || isPreferredReducedMotion()) {
         startAnimation();
         return;
       }
@@ -215,6 +228,19 @@ export const createAnimationChevronDrift = ({
       window.addEventListener('scroll', scrollEvent);
     };
 
+    const getEntranceAnimations = () =>
+      getChevrons().flatMap((chevron) => chevron.getAnimations());
+
+    const pause = () => {
+      isPaused = true;
+      getEntranceAnimations().forEach((animation) => animation.pause());
+    };
+
+    const resume = () => {
+      isPaused = false;
+      getEntranceAnimations().forEach((animation) => animation.play());
+    };
+
     const destroy = () => {
       if (driftAnimationFrameId !== null) {
         cancelAnimationFrame(driftAnimationFrameId);
@@ -222,12 +248,12 @@ export const createAnimationChevronDrift = ({
       }
     };
 
-    const built = container
-      .withEvents({ load: eventLoad })
-      .build();
+    const built = container.withEvents({ load: eventLoad }).build();
 
     return {
       ...built,
       destroy,
+      pause,
+      resume,
     };
   })();

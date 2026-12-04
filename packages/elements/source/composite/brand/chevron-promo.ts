@@ -2,7 +2,12 @@ import { ElementBuilder } from '@universityofmaryland/web-builder-library';
 import * as token from '@universityofmaryland/web-token-library';
 import * as typography from '@universityofmaryland/web-styles-library/typography';
 import * as layout from '@universityofmaryland/web-styles-library/layout';
+import { action } from '@universityofmaryland/web-styles-library/element';
 import { theme } from '@universityofmaryland/web-utilities-library/theme';
+import {
+  pause as iconPause,
+  play as iconPlay,
+} from '@universityofmaryland/web-icons-library/controls';
 import { animations, textLockup } from 'atomic';
 import { type ContentElement, type ElementModel } from '../../_types';
 
@@ -134,6 +139,50 @@ const createAnimationSequence = (container: HTMLElement) => {
   };
 };
 
+const createPauseButton = ({
+  onPause,
+  onResume,
+}: {
+  onPause: () => void;
+  onResume: () => void;
+}) => {
+  let isPaused = false;
+
+  const button = new ElementBuilder('button')
+    .styled(action.button.videoState)
+    .withAttribute('type', 'button')
+    .withAttribute('aria-label', 'Pause animation')
+    .withHTML(iconPause)
+    .withStyles({
+      element: {
+        zIndex: 99,
+
+        '&:focus-visible': {
+          outline: `2px solid ${token.color.white}`,
+          outlineOffset: '-4px',
+        },
+      },
+    })
+    .build();
+
+  button.element.addEventListener('click', () => {
+    isPaused = !isPaused;
+
+    if (isPaused) {
+      button.element.setAttribute('aria-label', 'Resume animation');
+      button.element.innerHTML = iconPlay;
+      onPause();
+      return;
+    }
+
+    button.element.setAttribute('aria-label', 'Pause animation');
+    button.element.innerHTML = iconPause;
+    onResume();
+  });
+
+  return button;
+};
+
 export const createCompositeBrandChevronPromo = (
   props: BrandChevronPromoProps,
 ): ElementModel<HTMLElement> & { events: { load: () => void } } => {
@@ -173,14 +222,26 @@ export const createCompositeBrandChevronPromo = (
     })
     .build();
 
+  const showContent = createAnimationSequence(composite.element);
+
+  const pauseButton = createPauseButton({
+    onPause: () => {
+      overlay.pause();
+      showContent();
+    },
+    onResume: () => overlay.resume(),
+  });
+
   const overlay = animations.brand.chevronDrift({
     sizedContainer: composite.element,
-    completedCallback: createAnimationSequence(composite.element),
+    startedCallback: () => wrapper.element.appendChild(pauseButton.element),
+    completedCallback: showContent,
     isAnimationOnLoad,
   });
 
   wrapper.element.appendChild(overlay.element);
   wrapper.styles += overlay.styles;
+  wrapper.styles += pauseButton.styles;
 
   composite.element.appendChild(wrapper.element);
   composite.styles += wrapper.styles;

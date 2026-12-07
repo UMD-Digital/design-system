@@ -38,7 +38,7 @@ const CreateScrollTopElement = (props: TypeScrollTopProps) =>
           alignItems: 'center',
           border: `1px solid ${token.color.gold}`,
           cursor: 'pointer',
-          transition: 'transform 250ms ease-in-out',
+          transition: 'transform 250ms ease-in-out, visibility 250ms',
           '& svg': {
             display: 'block',
             width: '14px',
@@ -93,6 +93,7 @@ const CreateScrollTopElement = (props: TypeScrollTopProps) =>
     const setVisiblePosition = () => {
       if (!isShowing) {
         container.style.transform = 'translateX(0)';
+        container.style.visibility = 'visible';
         isShowing = true;
       }
     };
@@ -107,6 +108,7 @@ const CreateScrollTopElement = (props: TypeScrollTopProps) =>
       };
 
       isShowing = false;
+      container.style.visibility = 'hidden';
 
       if (startingPosition) {
         const spacing = getSpacing();
@@ -128,12 +130,14 @@ const CreateScrollTopElement = (props: TypeScrollTopProps) =>
       }
 
       setTimeout(() => {
-        container.style.transition = 'transform 250ms ease-in-out';
+        container.style.transition =
+          'transform 250ms ease-in-out, visibility 250ms';
       }, 100);
     };
 
     if (isFixed) {
       container.style.transform = DEFAULT_STARTING_POSITION;
+      container.style.visibility = 'hidden';
 
       window.addEventListener('scroll', debounce(eventScroll, 10));
       window.addEventListener('resize', debounce(eventResize, 20));

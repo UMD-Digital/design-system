@@ -287,6 +287,7 @@ const createTextContainer = (
 
         ...withViewTimelineAnimation({
           paddingTop: '140vh',
+          minHeight: '200vh',
         }),
 
         ['*']: {
@@ -437,7 +438,7 @@ export const createCompositeHeroGrid = (props: HeroGridProps) => {
         display: 'block',
         containerType: 'inline-size',
         ...withViewTimelineAnimation({
-          height: '300vh',
+          minHeight: '300vh',
         }),
         ['img, video']: {
           objectFit: 'cover',

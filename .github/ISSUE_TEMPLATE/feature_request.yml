@@ -1,0 +1,42 @@
+name: Feature request
+description: Suggest a new feature or an improvement to a Design System package.
+title: '[Feature]: '
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before submitting, search [the existing issues](https://github.com/UMD-Digital/design-system/issues) to see if this has already been requested.
+        Please verify the requested feature doesn't exist in the latest version of the Design System before submitting a request.
+
+        Some features could already exist in the Design System but may not have been added to your CMS yet (if applicable), or your site may be on an older version. If the feature already exists in the Design System but isn't available on your site, please contact the team that maintains the Design System implementation for your CMS or platform.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Feature Description
+      description: Give a brief description of the feature or improvement.
+    validations:
+      required: true
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use Case
+      description: Describe what you are trying to do and how the Design System does not support it yet.
+    validations:
+      required: true
+
+  - type: textarea
+    id: audience
+    attributes:
+      label: Impact
+      description: Describe who would benefit and how widely the need applies, such as the number of sites, teams, or users affected. Because components must work across many types of UMD sites, requests that cover a limited use case may not be addressed.
+    validations:
+      required: true
+
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Links or screenshots of similar features on other sites or design systems that we can reference.

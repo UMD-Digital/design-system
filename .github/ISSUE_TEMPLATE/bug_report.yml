@@ -1,0 +1,111 @@
+name: Bug report
+description: Report a bug in a Design System package.
+title: '[Bug]: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before submitting, please search [the existing issues](https://github.com/UMD-Digital/design-system/issues) and confirm the issue also occurs in the latest release.
+
+        Please also review the [Design System documentation](https://designsystem.umd.edu) to confirm the component is being used as intended and follows its content guidelines.
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Issue Description
+      description: Give a brief description of the issue.
+    validations:
+      required: true
+
+  - type: textarea
+    id: markup
+    attributes:
+      label: Component Markup
+      description: If applicable, paste the HTML for the affected component, including its attributes and slotted content, so the issue can be reproduced.
+      render: html
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: List the steps needed to reproduce the issue.
+      placeholder: |
+        1. Go to ...
+        2. Scroll to ...
+        3. Click ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots
+      description: Attach images or video that show the issue.
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installation Method
+      options:
+        - npm
+        - CDN
+        - Other or unknown
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: packages
+    attributes:
+      label: Packages
+      description: Select all that apply.
+      options:
+        - label: web-components-library
+        - label: web-elements-library
+        - label: web-feeds-library
+        - label: web-styles-library
+        - label: web-token-library
+        - label: web-utilities-library
+        - label: web-icons-library
+        - label: web-builder-library
+        - label: web-model-library
+
+  - type: textarea
+    id: versions
+    attributes:
+      label: Package Versions
+      placeholder: |
+        web-components-library 2.2.0
+        web-styles-library 2.2.0
+      render: shell
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: Website Platform
+      description: The CMS or framework the site is built on, including its version.
+      placeholder: Drupal 10, WordPress 6.7, Next.js 15, static HTML
+
+  - type: input
+    id: browsers
+    attributes:
+      label: Browser and OS
+      placeholder: Safari 18 on iOS, Chrome 131 on Windows
+    validations:
+      required: true
+
+  - type: textarea
+    id: console
+    attributes:
+      label: Console Errors
+      description: Errors shown in the browser developer console, if any.
+      render: shell

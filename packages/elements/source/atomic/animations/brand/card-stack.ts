@@ -389,51 +389,11 @@ const keyFrameFeaturedSize = `
 `;
 
 /**
- * Waits for all media elements (images and videos) to load and render.
+ * Waits for the grid layout to be rendered before measuring it.
  *
- * @param container - The container element containing the media
- * @returns Promise that resolves when all media is loaded and rendered
+ * @returns Promise that resolves after two animation frames
  */
-const waitForMediaLoad = async (container: HTMLElement): Promise<void> => {
-  const images = Array.from(container.querySelectorAll('img'));
-  const videos = Array.from(container.querySelectorAll('video'));
-
-  const imagePromises = images.map((img) => {
-    if (img.complete) {
-      // Check if image loaded successfully or failed
-      if (img.naturalWidth > 0) {
-        return Promise.resolve();
-      } else {
-        // Image is complete but has no natural dimensions - it failed to load
-        return Promise.reject(new Error(`Failed to load image: ${img.src}`));
-      }
-    }
-    return new Promise<void>((resolve, reject) => {
-      img.addEventListener('load', () => resolve(), { once: true });
-      img.addEventListener(
-        'error',
-        () => reject(new Error(`Failed to load image: ${img.src}`)),
-        { once: true },
-      );
-    });
-  });
-
-  const videoPromises = videos.map((video) => {
-    if (video.readyState >= 3) {
-      return Promise.resolve();
-    }
-    return new Promise<void>((resolve, reject) => {
-      video.addEventListener('loadeddata', () => resolve(), { once: true });
-      video.addEventListener(
-        'error',
-        () => reject(new Error(`Failed to load video: ${video.src}`)),
-        { once: true },
-      );
-    });
-  });
-
-  await Promise.all([...imagePromises, ...videoPromises]);
-
+const waitForLayout = (): Promise<void> => {
   return new Promise<void>((resolve) => {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -1005,11 +965,7 @@ export const createAnimationCardStack = (props: CardStackProps) => {
       }, 100);
     };
 
-    try {
-      await waitForMediaLoad(gridContainer!);
-    } catch (error) {
-      console.warn('Media loading failed, proceeding with animation:', error);
-    }
+    await waitForLayout();
 
     processGridAnimation(props.featured, gridContainer!, config!);
     setElementOpacity(composite.element, '1');

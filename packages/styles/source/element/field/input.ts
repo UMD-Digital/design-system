@@ -265,8 +265,10 @@ export const searchWrapper: JssObject = create.jss.objectWithClassName({
   [`&:before, &:after`]: {
     content: '""',
     position: 'absolute',
-    bottom: spacing.min,
+    top: 0,
+    bottom: 0,
     right: spacing.min,
+    margin: 'auto 0',
     height: spacing.lg,
     width: spacing.lg,
     padding: '4px',

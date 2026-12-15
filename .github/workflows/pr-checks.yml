@@ -4,7 +4,7 @@ name: PR Checks
 # Checks:
 # 1. Lockfile matches package.json (frozen install, as releases use)
 # 2. Changed files pass Prettier (fix: pnpm exec prettier --write)
-# 3. Tests pass (pnpm test)
+# 3. Packages build and tests pass (pnpm run test:ci)
 on:
   pull_request:
     branches:
@@ -58,6 +58,6 @@ jobs:
           }
 
       # Runs even if formatting failed, so both results show in one run
-      - name: Run tests
+      - name: Build packages, generate mocks, and run tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm test
+        run: pnpm run test:ci

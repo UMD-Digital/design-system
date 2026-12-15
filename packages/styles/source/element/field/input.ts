@@ -57,6 +57,7 @@ const dateTimeBase = {
   appearance: 'none',
   backgroundColor: 'transparent',
   cursor: 'pointer',
+  minHeight: spacing['2xl'],
   position: 'relative',
   zIndex: 9,
 

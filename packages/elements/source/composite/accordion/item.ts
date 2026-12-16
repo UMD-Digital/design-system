@@ -138,6 +138,7 @@ const CreateHeadline = ({
           paddingRight: token.spacing['6xl'],
         },
         '& > *': {
+          color: token.color.black,
           ...(isThemeDark && {
             color: token.color.white,
           }),

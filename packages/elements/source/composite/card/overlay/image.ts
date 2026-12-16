@@ -57,32 +57,6 @@ export const createCardOverlayImage = (props: CardOverlayProps) => {
       isScaled: true,
       isGifAllowed: true,
       imageLoading,
-      customStyles: {
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-
-        [`&:before`]: {
-          content: '""',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          zIndex: 1,
-          opacity: 1,
-          transition: `opacity 0.5s ease-in-out`,
-          background:
-            'linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .55) 60%, rgba(0, 0, 0, 0.9) 100%)',
-        },
-
-        [`&[data-size="large"]:before`]: {
-          background:
-            'linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .55) 30%, rgba(0, 0, 0, 0.9) 100%)',
-        },
-      },
     });
 
     children.push(imageContainer);
@@ -176,6 +150,33 @@ export const createCardOverlayImage = (props: CardOverlayProps) => {
         minHeight: '360px',
         height: '100%',
         overflow: 'hidden',
+
+        [`& .${Styles.element.asset.image.wrapperScaled.className}`]: {
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+
+          [`&:before`]: {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            zIndex: 1,
+            opacity: 1,
+            transition: `opacity 0.5s ease-in-out`,
+            background:
+              'linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .55) 60%, rgba(0, 0, 0, 0.9) 100%)',
+          },
+
+          [`&[data-size="large"]:before`]: {
+            background:
+              'linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .55) 30%, rgba(0, 0, 0, 0.9) 100%)',
+          },
+        },
 
         ...createMediaQuery(
           'min-width',
